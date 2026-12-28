@@ -80,6 +80,14 @@ dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);width
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* المناظر */
 .sc .f{fill:#c99f7f}.sc .m{fill:#b27d59}.sc .n{fill:#e6c292}.sc .d{fill:#85563c}.sc .w{fill:#4c9f9d}.sc .k{fill:#5f8a50}.sc .r{fill:#d2657f}.sc .br{fill:#7a4b32}.sc .h1{fill:#a8c48e}.sc .h2{fill:#7fa668}.sc .h3{fill:#5f8c4c}.sc .s{fill:#f8ead2}.sc .l{fill:none;stroke:#7a4f37;stroke-width:3.200;stroke-linecap:round}.sc .o{fill:none;stroke:#f8ecd9;stroke-opacity:.6;stroke-width:2.500;stroke-linecap:round}.sc .v{fill:none;stroke:#fbf3e6;stroke-opacity:.6;stroke-width:12;stroke-linecap:round}
+
+#pet .fx{position:absolute;left:50%;top:26%;width:0;height:0;pointer-events:none}#pet .fx svg{position:absolute;left:-12px;top:0;opacity:0;animation:fx 1.700s ease-out both}
+@keyframes fx{0%{transform:scale(.2);opacity:0}18%{opacity:1}70%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1.100);opacity:0}}
+#pet.sway>svg{animation:sway .9s ease;transform-origin:50% 90%}#pet.squish>svg{animation:squish .8s ease;transform-origin:50% 95%}#pet.twirl>svg{animation:twirl .9s ease}
+@keyframes sway{20%{transform:rotate(-11deg)}50%{transform:rotate(10deg)}78%{transform:rotate(-5deg)}}
+@keyframes squish{25%{transform:scale(1.140,.8)}55%{transform:scale(.92,1.120)}80%{transform:scale(1.040,.96)}}
+@keyframes twirl{25%{transform:translateY(-16px) scaleX(.15)}50%{transform:translateY(-24px) scaleX(-1)}75%{transform:translateY(-12px) scaleX(.15)}}
+@media(prefers-reduced-motion:reduce){#pet .fx svg{animation:none;opacity:1;transform:translate(var(--x),var(--y))}#pet>svg{animation:none!important}}
 </style></head><body>
 <div id="hero"><div id="hi"></div></div>
 <main id="app"></main>
@@ -309,7 +317,8 @@ del(i,b){const k=b.dataset.k;undoable(X('تم الحذف','Deleted'),()=>S[k]=S[
 note(i){const x=i&&find('notes',i);open(`<h3>${x?X('تعديل الملاحظة','Edit note'):X('ملاحظة جديدة','New note')}</h3><textarea id="n-t" rows="7" style="margin-top:12px" aria-label="${X('نص الملاحظة','Note')}">${esc(x?.text)}</textarea>${btns(X('حفظ','Save'),'n-ok',x?`<button class="d" id="n-x">${X('حذف','Delete')}</button>`:'')}`);$('#n-ok').onclick=()=>{const v=$('#n-t').value.trim();if(!v)return;x?x.text=v:S.notes.push({id:uid(),text:v});dlg.close();up()};if(x)$('#n-x').onclick=()=>{dlg.close();A.del(i,{dataset:{k:'notes'}})}},
 green(){const t=today();if(S.gs[t])delete S.gs[t];else{S.gs[t]=1;joy=Date.now()+3500;setTimeout(()=>V=='home'&&hero(),3600)}up()},
 stop(j){const q=TRIP[j],op=CONFIG.year+'-'+pad(+j+1)<=today().slice(0,7);open(`<div class="big" style="border-radius:16px">${scene(q[0])}</div><small class="mute">${mn(+j)}</small><h3>${X(q[1],q[2])}</h3><p>${op?n(X(q[3],q[4])):X('تصل ندى إلى هنا في ','Nada arrives here in ')+mn(+j)+X('، وتعرف حكايته وقتها.','. Its story opens then.')}</p><p class="row" style="margin-top:16px"><button class="p x" data-a="close">${X('حسنًا','OK')}</button></p>`)},
-pet(){const L=[X('أهلًا بك','Hello there'),X('خطوة صغيرة تكفي للبداية','One small step is enough'),X('كل مهمة تمنحك لؤلؤة','Every task earns a pearl'),X('لا تنسَ شرب الماء','Remember to drink water')];hero(['party',L[last++%4]]);clearTimeout(pt);pt=setTimeout(()=>V=='home'&&hero(),3000)},
+pet(){const h=new Date().getHours(),w=new Date().getDay(),nm=esc(S.set.name||''),L=[nm?X('أهلًا '+nm,'Hello '+nm):X('أهلًا بك','Hello there'),X('سعيدة برؤيتك','Happy to see you'),w==4?X('نهاية أسبوع جميلة','Have a lovely weekend'):w==0?X('أسبوع جديد موفق','Have a great week'):X('خطوة صغيرة تكفي للبداية','One small step is enough'),X('كل مهمة تمنحك لؤلؤة','Every task earns a pearl'),h>=18||h<5?X('خذ وقتك وارتح','Take your time and rest'):X('لا تنسَ شرب الماء','Remember to drink water'),X('أنا هنا معك','I am here with you'),X('خذ نفسًا عميقًا','Take a deep breath'),X('أحب نشاطك','I like your energy')],k=last++;
+ hero(['party',L[k%L.length]]);const b=$('#pet');if(b){b.className=['hop','sway','squish','twirl'][k%4];b.insertAdjacentHTML('beforeend',burst())}clearTimeout(pt);pt=setTimeout(()=>V=='home'&&hero(),3000)},
 set(i,b){const k=b.dataset.k,s=S.set;s[k]=['pet','hij','we'].includes(k)?i=='1':['col','acc','ws','off'].includes(k)?+i:i;if(k=='lang')s.dig=i;up()},
 async askn(){try{await Notification.requestPermission()}catch{}draw();check()},
 async icsday(){const d=add(today(),1);S.set.am=$('#am-time').value||S.set.am;save();$('#ics-er').textContent=await sendIcs([{id:'daily',t:X('راجع مهام اليوم في المخطط','Review today’s tasks in the planner'),date:d<CONFIG.year+'-01-01'?CONFIG.year+'-01-01':d,time:S.set.am,rule:'FREQ=DAILY;UNTIL='+CONFIG.year+'1231T235959'}],'daily')},
@@ -344,6 +353,9 @@ const canI=()=>!framed()&&location.protocol!='file:'&&!matchMedia('(display-mode
 const instCard=()=>{let no=0;try{no=localStorage.getItem(KEY+'-noinst')}catch{}return no||!canI()?'':`<div class="box" id="inst" style="margin:0 0 12px;padding:14px 16px"><b>${X('ثبّت المخطط كتطبيق','Install the planner as an app')}</b><p class="mute">${X('أيقونة على شاشتك، ويفتح بدون إنترنت.','An icon on your screen, and it opens offline.')}</p><p class="row" style="margin-top:10px"><button class="p x" data-a="inst">${X('تثبيت','Install')}</button><button class="s" data-a="noinst">${X('لاحقًا','Later')}</button></p></div>`};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e});
 addEventListener('appinstalled',()=>{ip=null;try{localStorage.setItem(KEY+'-noinst','1')}catch{}if(!dlg.open)draw()});
+/* قلوب ولآلئ وقطرات تتطاير عند الضغط على ندى */
+const burst=()=>{const H='<path d="M12 21C5 15 2 11.500 2 7.500A5 5 0 0112 5a5 5 0 0110 2.500C22 11.500 19 15 12 21z" fill="#e8798a"/>',P='<circle cx="12" cy="12" r="9" fill="#fbeedd" stroke="#e9b9a0" stroke-width="1.500"/><circle cx="9" cy="9" r="2.500" fill="#fdf3e4"/>',W='<path d="M12 2q8 10 8 14a8 8 0 01-16 0q0-4 8-14z" fill="#54c3bd"/>';
+ return'<span class="fx" aria-hidden="true">'+[H,P,H,W,H,P,H,W,H].map((g,i)=>{const x=(i-4)*21+Math.random()*12-6,y=-(70+Math.random()*60-Math.abs(i-4)*9);return`<svg viewBox="0 0 24 24" style="--x:${x.toFixed(0)}px;--y:${y.toFixed(0)}px;--r:${(x/3).toFixed(0)}deg;width:${g==H?26:17}px;animation-delay:${(Math.random()*.25).toFixed(2)}s">${g}</svg>`}).join('')+'</span>'};
 const framed=()=>!!self.claude||self!==top;
 const fold=l=>{const E=new TextEncoder;let o='',c=0;for(const ch of l){const b=E.encode(ch).length;if(c+b>73){o+='\r\n ';c=1}o+=ch;c+=b}return o};
 const icsText=L=>{const q=t=>String(t).replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/([,;])/g,'\\$1'),z=new Date().toISOString().replace(/[-:]|\.\d+/g,''),d=s=>s.replace(/-/g,'');
