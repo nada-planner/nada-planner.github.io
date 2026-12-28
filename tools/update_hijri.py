@@ -110,7 +110,7 @@ def full_context(host, port=443, cafile=None):
 
 
 def fetch(url, cafile=None):
-    q = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; Planner-Hijri/1.0)"})
+    q = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; EA-Planner-Hijri/1.0)"})
     try:
         r = urllib.request.urlopen(q, timeout=40, context=ssl.create_default_context(cafile=cafile))
     except urllib.error.URLError as e:
