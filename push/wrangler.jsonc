@@ -4,5 +4,5 @@
   "compatibility_date": "2026-08-01",
   "workers_dev": true,
   "triggers": { "crons": ["* * * * *"] },
-  "d1_databases": [{ "binding": "DB", "database_name": "nada-push", "database_id": "00000000-0000-0000-0000-000000000000" }]
+  "d1_databases": [{ "binding": "DB", "database_name": "nada-push", "database_id": "1b6aa914-15f0-4fde-a798-799e980ebe93" }]
 }
