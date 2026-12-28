@@ -1,0 +1,11 @@
+name: Push check
+on: {push: {branches: [push-check]}}
+permissions: {contents: read}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - run: "curl -si -H 'Origin: https://nada-planner.github.io' https://nada-push.rejorya.workers.dev/ | head -20"
+      - run: pip install -q playwright && (which xvfb-run || sudo apt-get install -yq xvfb) && xvfb-run -a python3 check.py
