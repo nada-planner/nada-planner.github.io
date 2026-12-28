@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.again.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - name: Read announcements
@@ -36,14 +36,22 @@ jobs:
             git push
             echo "changed=yes" >> "$GITHUB_OUTPUT"
           fi
-      - if: github.event_name != 'schedule' || steps.save.outputs.changed == 'yes'
+      - if: github.event_name != 'schedule' || github.event.schedule == '15 3 * * *' || steps.save.outputs.changed == 'yes'
         uses: actions/configure-pages@v6
-      - if: github.event_name != 'schedule' || steps.save.outputs.changed == 'yes'
+      - if: github.event_name != 'schedule' || github.event.schedule == '15 3 * * *' || steps.save.outputs.changed == 'yes'
         uses: actions/upload-pages-artifact@v5
         with:
           path: site
-      - if: github.event_name != 'schedule' || steps.save.outputs.changed == 'yes'
+      - if: github.event_name != 'schedule' || github.event.schedule == '15 3 * * *' || steps.save.outputs.changed == 'yes'
         id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: Wait before trying again
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 45
+      - name: Publish again
+        if: steps.deploy.outcome == 'failure'
+        id: again
         uses: actions/deploy-pages@v5
       - name: Report a problem
         if: steps.read.outcome == 'failure'
