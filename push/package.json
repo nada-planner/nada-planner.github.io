@@ -1,0 +1,8 @@
+{
+  "name": "nada-push",
+  "private": true,
+  "description": "Nada planner reminders: stores device push addresses and times only",
+  "scripts": { "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.177.0" },
+  "cloudflare": { "bindings": { "DB": { "description": "Reminder times. No task text is stored." } } }
+}
