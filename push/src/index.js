@@ -12,6 +12,7 @@ async function setup(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS k (id INTEGER PRIMARY KEY, pub TEXT, prv TEXT)'),
     db.prepare('CREATE TABLE IF NOT EXISTS d (e TEXT PRIMARY KEY, n INTEGER, l TEXT)'),
     db.prepare('CREATE INDEX IF NOT EXISTS dn ON d (n)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS s (day INTEGER, code INTEGER, c INTEGER, PRIMARY KEY (day, code))'), // عدد الرسائل حسب نتيجة الإرسال، بدون أي جهاز
   ]).catch(e => { ready = null; throw e; });
   await ready;
   if (keys) return keys;
@@ -68,12 +69,14 @@ export default {
     const t = now();
     const { results } = await env.DB.prepare('SELECT e, n, l FROM d WHERE n <= ? ORDER BY n LIMIT ?').bind(t, PER_RUN).all();
     if (!results.length) return;
+    const codes = [];
     const work = await Promise.all(results.map(async r => {
       let status = 0;
       if (t - r.n <= 120) try {
         const x = await fetch(r.e, { method: 'POST', redirect: 'manual', headers: { Authorization: await pass(new URL(r.e).origin), TTL: '3600', Urgency: 'high', 'Content-Length': '0' } });
         status = x.status; await x.body?.cancel();
       } catch {}
+      codes.push(status);
       // تعذر مؤقت: نعيد المحاولة في الدقيقة التالية لمدة عشر دقائق
       if ((status === 429 || status >= 500) && t - r.n < 10) return null;
       const next = JSON.parse(r.l).filter(x => x > t);
@@ -81,7 +84,9 @@ export default {
         ? env.DB.prepare('DELETE FROM d WHERE e = ? AND l = ?').bind(r.e, r.l)
         : env.DB.prepare('UPDATE d SET n = ?, l = ? WHERE e = ? AND l = ?').bind(next[0], JSON.stringify(next), r.e, r.l);
     }));
-    const q = work.filter(Boolean);
+    const day = Math.floor(t / 1440), q = work.filter(Boolean), sum = {};
+    for (const c of codes) sum[c] = (sum[c] || 0) + 1;
+    for (const c in sum) q.push(env.DB.prepare('INSERT INTO s VALUES (?1, ?2, ?3) ON CONFLICT (day, code) DO UPDATE SET c = c + ?3').bind(day, +c, sum[c]));
     if (q.length) await env.DB.batch(q);
   },
 };
