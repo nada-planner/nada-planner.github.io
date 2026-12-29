@@ -8,7 +8,7 @@ with sync_playwright() as p:
     b=p.webkit.launch();print('ENGINE webkit',b.version)
     for tag,u in(('old','http://127.0.0.1:8123/old.html'),('new','http://127.0.0.1:8123/site/index.html')):
         d=dict(p.devices['iPhone X']);c=b.new_context(**d,locale='ar',timezone_id='Asia/Muscat');g=c.new_page();er=[];g.on('pageerror',lambda e:er.append(str(e)))
-        S=lambda n:print('SHOT',tag,n,base64.b64encode(g.screenshot(type='jpeg',quality=60)).decode())
+        S=lambda n:[print('SHOT',tag,n,x[i:i+3000]) for x in [base64.b64encode(g.screenshot(type='jpeg',quality=45)).decode()] for i in range(0,len(x),3000)]
         try:
             g.goto(u);g.wait_for_timeout(1500);S('home')
             bg=lambda s:g.evaluate("s=>getComputedStyle(document.querySelector(s)).backgroundColor",s)
