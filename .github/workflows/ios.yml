@@ -1,0 +1,12 @@
+name: iPhone check
+on: {push: {branches: [ios-check]}}
+permissions: {contents: read}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy: {fail-fast: false, matrix: {v: [v1.10.0-focal, v1.20.0-focal]}}
+    container: "mcr.microsoft.com/playwright/python:${{matrix.v}}"
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 ios.py
